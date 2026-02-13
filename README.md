@@ -1,50 +1,95 @@
-# Welcome to your Expo app 👋
+# Real-time Locker Dashboard
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+## Architecture Overview
 
-## Get started
+### Components
+- **LockerDashboard** (`app/(tabs)/locker.tsx`): Main screen orchestrator
+- **AvatarSection**: User profile display with notification badge
+- **NotificationCard**: Glass-morphism alert for locker open events
+- **NotificationBadge**: Unread count indicator
 
-1. Install dependencies
+### Business Logic
+- **useDeviceLogs** (`hooks/useDeviceLogs.ts`): Real-time subscription hook
+  - Fetches latest device log on mount
+  - Subscribes to Postgres realtime changes
+  - Handles proper cleanup to prevent memory leaks
+  - Tracks unread notifications based on locker status
 
-   ```bash
-   npm install
-   ```
+### Utilities
+- **formatLockerOpenTime**: Formats timestamps to readable format
+- **getAvatarLetter**: Extracts first letter of username
 
-2. Start the app
+## Real-time Flow
 
-   ```bash
-   npx expo start
-   ```
+1. User navigates to Locker tab
+2. `useDeviceLogs` fetches latest log for authenticated user
+3. Real-time subscription established via Supabase Realtime
+4. When device logs are updated, UI updates instantly
+5. Unread count badge shows open status
+6. User confirms with "Confirm" button → `markAsRead()` called
+7. Log status changed to "closed" → UI reflects change
 
-In the output, you'll find options to open the app in a
+## Database Schema
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sql
+device_logs (
+  id uuid PRIMARY KEY,
+  user_id uuid REFERENCES auth.users(id),
+  locker_status TEXT ('open' | 'closed'),
+  open_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ
+)
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+RLS policies ensure users only see their own logs.
 
-## Learn more
+## Styling & Animations
 
-To learn more about developing your project with Expo, look at the following resources:
+- **Background**: Deep teal gradient (`#0d3b66` to `#1a5f7a`)
+- **Avatar**: 120px white circle with first letter + lock badge overlay
+- **Notification Card**: Glass-morphism with `rgba(255, 255, 255, 0.12)` + blur
+- **Animations**: Smooth scale & fade transitions on card entry/exit
+- **Badge**: Red circular badge with auto-hide when count = 0
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Testing
 
-## Join the community
+### Insert Test Data
+```bash
+curl -X POST http://localhost:54321/functions/v1/insert-test-device-log \
+  -H "Authorization: Bearer <SERVICE_KEY>" \
+  -H "Content-Type: application/json" \
+  -d '{"user_id":"<USER_UUID>"}'
+```
 
-Join our community of developers creating universal apps.
+### Manual Testing Steps
+1. Login with valid credentials
+2. Navigate to Locker tab
+3. Insert test device log (see above)
+4. Verify notification appears instantly
+5. Click "Confirm" button
+6. Verify badge count decreases
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Error Handling
+
+- Network errors displayed in error container
+- Loading state shown while fetching
+- Graceful fallback when no logs exist
+- Proper cleanup on unmount (no memory leaks)
+- Console warnings for debugging
+
+## Performance Considerations
+
+- Single subscription per component (no duplicates)
+- Mounted ref prevents state updates after unmount
+- Debouncing on confirm action
+- Efficient re-renders via Reanimated
+- Index on `device_logs(user_id)` for fast queries
+
+## Future Enhancements
+
+- [ ] Swipe to dismiss notification
+- [ ] Sound/haptic feedback on new alerts
+- [ ] Historical log view with timeline
+- [ ] Export logs as CSV
+- [ ] Advanced filtering/search
+- [ ] Multi-device support
