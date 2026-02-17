@@ -7,21 +7,21 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import 'react-native-reanimated';
 
-function InnerLayout() {
+function RootLayoutNav() {
   const { user, loading } = useAuth();
 
-  // while loading don't render protected routes (prevents flashing tabs)
-  if (loading) return null;
+  if (loading) {
+    return <Stack screenOptions={{ headerShown: false }} />;
+  }
 
   return (
-    // remove headers for all root stack screens
     <Stack screenOptions={{ headerShown: false }}>
       {user ? (
-        // show the tabs group
-        <Stack.Screen name="(tabs)" />
+        // Authenticated routes
+        <Stack.Screen name="(tabs)" options={{ animationEnabled: false }} />
       ) : (
-        // reference the auth group (exists as app/(auth) folder)
-        <Stack.Screen name="(auth)" />
+        // Auth routes
+        <Stack.Screen name="(auth)" options={{ animationEnabled: false }} />
       )}
     </Stack>
   );
@@ -43,7 +43,7 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={DefaultTheme}>
       <AuthProvider>
-        <InnerLayout />
+        <RootLayoutNav />
         <StatusBar style="auto" />
       </AuthProvider>
     </ThemeProvider>

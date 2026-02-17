@@ -1,52 +1,66 @@
 import React from 'react';
-import { Image, StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 
 type Props = {
   email: string;
-  setEmail: (v: string) => void;
+  setEmail: (value: string) => void;
   password: string;
-  setPassword: (v: string) => void;
+  setPassword: (value: string) => void;
+  editable?: boolean;
 };
 
-const logo = require('../assets/images/ProTech.png');
-
-export default function AuthForm({ email, setEmail, password, setPassword }: Props) {
+export default function AuthForm({
+  email,
+  setEmail,
+  password,
+  setPassword,
+  editable = true,
+}: Props) {
   return (
     <View style={styles.container}>
-      <Image source={logo} style={styles.logo} resizeMode="contain" />
-      <Text style={styles.label}>Email</Text>
       <TextInput
+        style={[styles.input, !editable && styles.disabled]}
+        placeholder="Email"
+        placeholderTextColor="rgba(255, 255, 255, 0.5)"
         value={email}
         onChangeText={setEmail}
-        autoCapitalize="none"
         keyboardType="email-address"
-        style={styles.input}
-        placeholder="you@example.com"
+        autoCapitalize="none"
+        autoComplete="email"
+        editable={editable}
+        selectTextOnFocus={editable}
       />
-      <Text style={styles.label}>Password</Text>
       <TextInput
+        style={[styles.input, !editable && styles.disabled]}
+        placeholder="Password"
+        placeholderTextColor="rgba(255, 255, 255, 0.5)"
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        style={styles.input}
-        placeholder="••••••••"
+        autoCapitalize="none"
+        editable={editable}
+        selectTextOnFocus={editable}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { width: '100%', marginBottom: 16, alignItems: 'center' },
-  logo: { width: 280, height: 180, marginBottom: 24 }, // larger logo
-  label: { alignSelf: 'flex-start', marginBottom: 6, color: '#333' },
+  container: {
+    marginBottom: 16,
+  },
   input: {
-    alignSelf: 'stretch',
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
     borderWidth: 1,
-    borderColor: '#ccc',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 6,
+    borderColor: 'rgba(255, 255, 255, 0.2)',
+    color: '#fff',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 12,
     marginBottom: 12,
-    backgroundColor: '#fff',
+    fontSize: 16,
+  },
+  disabled: {
+    opacity: 0.5,
   },
 });

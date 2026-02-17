@@ -1,42 +1,63 @@
 import React from 'react';
-import { GestureResponderEvent, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity } from 'react-native';
 
 type Props = {
   title: string;
-  onPress?: (e: GestureResponderEvent) => void;
+  onPress: () => void;
   disabled?: boolean;
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  loading?: boolean;
+  variant?: 'primary' | 'secondary';
 };
 
-export default function Button({ title, onPress, disabled = false, style, textStyle }: Props) {
+export default function Button({
+  title,
+  onPress,
+  disabled = false,
+  loading = false,
+  variant = 'primary',
+}: Props) {
   return (
     <TouchableOpacity
+      style={[
+        styles.button,
+        variant === 'primary' ? styles.primary : styles.secondary,
+        (disabled || loading) && styles.disabled,
+      ]}
       onPress={onPress}
-      activeOpacity={0.8}
-      disabled={disabled}
-      style={[styles.button, disabled && styles.disabled, style]}
-    >
-      <Text style={[styles.text, textStyle]}>{title}</Text>
+      disabled={disabled || loading}
+      activeOpacity={0.8}>
+      {loading ? (
+        <ActivityIndicator size="small" color="#fff" />
+      ) : (
+        <Text style={styles.text}>{title}</Text>
+      )}
     </TouchableOpacity>
   );
 }
 
 const styles = StyleSheet.create({
   button: {
-    backgroundColor: '#1e88e5',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 8,
+    paddingVertical: 14,
+    paddingHorizontal: 24,
+    borderRadius: 12,
     alignItems: 'center',
-    marginTop: 8,
-    alignSelf: 'stretch',
+    justifyContent: 'center',
+    marginTop: 12,
+  },
+  primary: {
+    backgroundColor: '#1e88e5',
+  },
+  secondary: {
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.3)',
   },
   disabled: {
-    opacity: 0.6,
+    opacity: 0.5,
   },
   text: {
     color: '#fff',
-    fontWeight: '600',
+    fontSize: 16,
+    fontWeight: '700',
   },
 });
