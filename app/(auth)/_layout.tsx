@@ -1,7 +1,14 @@
 import { Stack } from 'expo-router';
-import React from 'react';
 
 export default function AuthLayout() {
-  // remove headers from all auth screens
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animationEnabled: true,
+      }}>
+      <Stack.Screen name="login" />
+      <Stack.Screen name="signup" />
+    </Stack>
+  );
 }

@@ -43,6 +43,15 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "EXPO_PUBLIC_SUPABASE_URL": "https://xgtbxfhvrstsgwgjzjeg.supabase.co",
+      "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhndGJ4Zmh2cnN0c2d3Z2p6amVnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3MjY2MzQsImV4cCI6MjA4NjMwMjYzNH0.gRTYrpM6BoaEpprakr-Hny9oxQewUSL06sgoDEHlaOU",
+      "EXPO_PUBLIC_CREATE_PROFILE_URL": "https://<your-deployed-function-url>",
+      "router": {},
+      "eas": {
+        "projectId": "a61839aa-ea4f-482a-80a7-c75b9af0fbf4"
+      }
     }
   }
 }
